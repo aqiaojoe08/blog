@@ -93,7 +93,7 @@ tbody tr:last-child td{border-bottom:0}
 <nav style="padding-top:1.6rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.85rem"><a href="./" style="border:0">&larr; All posts</a></nav>
 <header class="mast">
 <h1>Software Factories for Greenfield Projects: Where the Spec Comes From</h1>
-<p class="sub">Spec-driven development assumes the spec is right. On a new product it is a guess until someone uses something. Get it from a working POC instead: early adopters and die-hard users, your own hands-on use, lab experiments, and a closer look at each code base.</p>
+<p class="sub">Spec-driven development assumes the spec is right. On a new product it is a guess until someone uses something. Get it from a working POC instead: your own hands-on use, early adopters and die-hard users, lab experiments, and a closer look at each code base.</p>
 <div class="meta"><span>1,100 words</span><span>~5 min read</span><span>2026-11-30</span></div>
 </header>
 <main>
@@ -105,6 +105,7 @@ tbody tr:last-child td{border-bottom:0}
 
 <h2 id="default">The default isn’t inevitable</h2>
 <p>The usual way to start a new product is so familiar it doesn’t feel like a choice: gather requirements, write the spec, review it, and wait until it is done before building. That made sense when code was expensive.</p>
+<p>It also expects something greenfield work rarely has. Innovation means exploring what nobody has built yet, so it is normal not to have a clear spec at the start. That isn’t a planning failure. The clarity a spec needs is produced by exploration, so waiting for it on paper means waiting for something that only building can give you.</p>
 <p>But before a product exists, the only source of requirements is the team: our model of the customer, our guesses about their workflow. Five rounds of review is five rounds of the same people refining the same guesses. The result is consistent and well argued, and it has never met a real user. I call these <strong>self-created specs</strong>, and they are hypotheses.</p>
 <p>The beliefs that keep teams waiting are weaker than they sound:</p>
 <ul>
@@ -116,12 +117,12 @@ tbody tr:last-child td{border-bottom:0}
 <p>For greenfield work, I prefer the way I see <a href="https://claude.com/code-with-claude/session/sf-running-an-ai-native-engineering-org">AI-native companies such as Anthropic work</a>: build a POC first and iterate fast on it, instead of waiting for the spec to be done. The spec still gets written. It comes out of the POC instead of going in ahead of it, in four layers.</p>
 <hr>
 
-<h2 id="adopters">1) Early adopters and die-hard users</h2>
-<p>Put the POC in front of the few people who feel the problem most. They will try something rough, they often already have workarounds (scripts, spreadsheets, manual routines) that are an unwritten spec, and they tell you the truth because they want the problem solved. One session with them often invalidates a page of the spec you would have written.</p>
+<h2 id="own-use">1) Your own hands-on use</h2>
+<p>The first user of a POC should be you. Using it myself makes me more precise about what I need, before I take anyone else’s time. I can write “show the slowest builds” and believe it is precise. The moment I use a version that does it, the real questions appear: slowest by what measure, over what window, and what do I do next? None of them were in my head when I wrote the sentence. Like the UI in <a href="lead-with-intent.html">Lead with Intent</a>, I find out what I want by looking at what I don’t.</p>
 <hr>
 
-<h2 id="own-use">2) Your own hands-on use</h2>
-<p>Feedback isn’t only from customers. Using the POC myself makes me more precise about what I need. I can write “show the slowest builds” and believe it is precise. The moment I use a version that does it, the real questions appear: slowest by what measure, over what window, and what do I do next? None of them were in my head when I wrote the sentence. Like the UI in <a href="lead-with-intent.html">Lead with Intent</a>, I find out what I want by looking at what I don’t.</p>
+<h2 id="adopters">2) Early adopters and die-hard users</h2>
+<p>Once it does what you meant, put it in front of the few people who feel the problem most. They will try something rough, they often already have workarounds (scripts, spreadsheets, manual routines) that are an unwritten spec, and they tell you the truth because they want the problem solved. One session with them often invalidates a page of the spec you would have written.</p>
 <hr>
 
 <h2 id="lab">3) Experiments in the lab</h2>
@@ -136,7 +137,7 @@ tbody tr:last-child td{border-bottom:0}
 <h2 id="fit">How the pieces fit</h2>
 <figure class="fig">
 <p class="ft">Where the spec comes from</p>
-<div class="lgd"><span><i style="background:var(--s1)"></i>Early adopters</span><span><i style="background:var(--s2)"></i>Own use</span><span><i style="background:var(--s3)"></i>Lab experiments</span><span><i style="background:var(--accent)"></i>Per code base</span></div>
+<div class="lgd"><span><i style="background:var(--s1)"></i>Own use</span><span><i style="background:var(--s2)"></i>Early adopters</span><span><i style="background:var(--s3)"></i>Lab experiments</span><span><i style="background:var(--accent)"></i>Per code base</span></div>
 <svg viewBox="0 0 720 360" role="img" aria-labelledby="figG-t figG-d">
 <title id="figG-t">Where the spec comes from: spec first versus POC first</title>
 <desc id="figG-d">Top row: spec first, where team assumptions become a spec, then a build and a launch, and the first customer feedback arrives only at the end. Bottom row: POC first, where a one-page intent starts a POC that is iterated with users, and the spec grows in four layers, each from a different source of evidence, before it becomes a precise spec that feeds the factory.</desc>
@@ -165,16 +166,16 @@ tbody tr:last-child td{border-bottom:0}
 <line class="gr" x1="118" y1="270" x2="124" y2="270" stroke="var(--axis)"/>
 <path class="dsh" stroke="var(--lab)" d="M134,124 L600,124"/><polygon points="608,124 600,119 600,129" fill="var(--lab)"/>
 <text class="t-sec" x="370" y="116" font-size="11" text-anchor="middle">POC, iterated in hours with users, not after launch</text>
-<g><title>Layer 1: first behaviors, from early adopters and die-hard users</title><rect x="128" y="260" width="112" height="30" rx="4" fill="var(--s1)" opacity=".85"/></g>
-<g><title>Layer 2: sharper intent, from your own use of the POC</title><rect x="246" y="230" width="112" height="60" rx="4" fill="var(--s2)" opacity=".85"/></g>
+<g><title>Layer 1: sharper intent, from your own use of the POC</title><rect x="128" y="260" width="112" height="30" rx="4" fill="var(--s1)" opacity=".85"/></g>
+<g><title>Layer 2: first behaviors, from early adopters and die-hard users</title><rect x="246" y="230" width="112" height="60" rx="4" fill="var(--s2)" opacity=".85"/></g>
 <g><title>Layer 3: default choices, from lab experiments across the population</title><rect x="364" y="200" width="112" height="90" rx="4" fill="var(--s3)" opacity=".85"/></g>
 <g><title>Layer 4: variations, from zooming in on each code base</title><rect x="482" y="170" width="112" height="120" rx="4" fill="var(--accent)" opacity=".85"/></g>
-<text class="t-pri" x="184" y="252" font-size="11.5" font-weight="600" text-anchor="middle">first behaviors</text>
-<text class="t-pri" x="302" y="222" font-size="11.5" font-weight="600" text-anchor="middle">sharper intent</text>
+<text class="t-pri" x="184" y="252" font-size="11.5" font-weight="600" text-anchor="middle">sharper intent</text>
+<text class="t-pri" x="302" y="222" font-size="11.5" font-weight="600" text-anchor="middle">first behaviors</text>
 <text class="t-pri" x="420" y="192" font-size="11.5" font-weight="600" text-anchor="middle">defaults</text>
 <text class="t-pri" x="538" y="162" font-size="11.5" font-weight="600" text-anchor="middle">variations</text>
-<text class="t-mut" x="184" y="308" font-size="10.5" text-anchor="middle">early adopters</text>
-<text class="t-mut" x="302" y="308" font-size="10.5" text-anchor="middle">own use</text>
+<text class="t-mut" x="184" y="308" font-size="10.5" text-anchor="middle">own use</text>
+<text class="t-mut" x="302" y="308" font-size="10.5" text-anchor="middle">early adopters</text>
 <text class="t-mut" x="420" y="308" font-size="10.5" text-anchor="middle">lab, whole population</text>
 <text class="t-mut" x="538" y="308" font-size="10.5" text-anchor="middle">zoom in per code base</text>
 
@@ -186,7 +187,7 @@ tbody tr:last-child td{border-bottom:0}
 <text class="t-mut" x="662" y="252" font-size="10" text-anchor="middle">→ factory</text>
 <text class="t-mut" x="370" y="338" font-size="10.5" text-anchor="middle">each layer depends on what the previous one taught you</text>
 </svg>
-<figcaption>A schematic, not measured data. Spec first turns the team’s assumptions into a spec and meets its first customer feedback only after launch. POC first starts from a one-page intent and grows the spec in layers, each from a different source of evidence: early adopters, your own use of the POC, lab experiments across the whole population, and a closer look at each code base. Only then is the spec made precise and handed to the factory.</figcaption>
+<figcaption>A schematic, not measured data. Spec first turns the team’s assumptions into a spec and meets its first customer feedback only after launch. POC first starts from a one-page intent and grows the spec in layers, each from a different source of evidence: your own use of the POC, early adopters, lab experiments across the whole population, and a closer look at each code base. Only then is the spec made precise and handed to the factory.</figcaption>
 </figure>
 <p>The precise spec is where my earlier posts pick up. Controlled language, behavior checks, verification, and the factory loop all still apply. They are now applied to a spec grounded in evidence instead of imagination. Two limits remain: hard constraints such as security, privacy, compliance, and external contracts belong in the one-page intent from day one, and brownfield systems still need careful specs of what must not break.</p>
 <p>None of this is new; lean startup has argued it for years. What is new is the cost. When an agent can build a working POC on real data in a day or two, building to learn beats thinking to predict.</p>
@@ -195,8 +196,8 @@ tbody tr:last-child td{border-bottom:0}
 <h2 id="start">Where to start</h2>
 <ul>
 <li><strong>Write a one-page intent</strong>: the customer, the problem, what success looks like, and the hard constraints. Stop there.</li>
-<li><strong>Name three early adopters before building.</strong> If you can’t, that is the first problem, and no spec will solve it.</li>
 <li><strong>Use the POC yourself every day</strong> and write down each thing you realize you need.</li>
+<li><strong>Name three early adopters before building.</strong> If you can’t, that is the first problem, and no spec will solve it.</li>
 <li><strong>Take disagreements to the lab</strong> instead of another review.</li>
 <li><strong>Zoom in on the results</strong> before shipping the winner to everyone.</li>
 </ul>
