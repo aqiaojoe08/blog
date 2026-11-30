@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Software Factories for Greenfield Projects: Where the Spec Comes From</title>
+<style>
+:root{
+  --bg:#fbfaf8; --panel:#fff; --ink:#1c1b1a; --muted:#5f5b56; --faint:#8b857e;
+  --rule:#e6e2dc; --accent:#8a5a2b; --accent-soft:#f4ede4; --code-bg:#f6f4f1;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#16171a; --panel:#1c1e22; --ink:#e8e6e3; --muted:#a7a29b; --faint:#857f78;
+         --rule:#2d3035; --accent:#d9a05b; --accent-soft:#25262a; --code-bg:#21242a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.72 ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;
+  padding:0 1.25rem 6rem;}
+.wrap{max-width:46rem;margin:0 auto}
+header.mast{padding:4.5rem 0 0;border-bottom:1px solid var(--rule);margin-bottom:2.5rem}
+h1{font-size:2.3rem;line-height:1.18;letter-spacing:-.02em;margin:0 0 1rem;font-weight:600}
+header.mast p.sub{color:var(--muted);font-style:italic;margin:0 0 2.2rem;font-size:1.02rem}
+.meta{display:flex;gap:1.4rem;flex-wrap:wrap;font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  padding-bottom:1.4rem}
+h2{font-size:1.5rem;line-height:1.25;letter-spacing:-.01em;margin:3.4rem 0 1rem;font-weight:600;
+  padding-top:.4rem}
+h3{font-size:1.13rem;margin:2.4rem 0 .7rem;font-weight:600;
+  font-family:ui-sans-serif,system-ui,sans-serif;letter-spacing:-.005em}
+p{margin:0 0 1.15rem}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in oklab,var(--accent) 35%,transparent)}
+a:hover{border-bottom-color:var(--accent)}
+strong{font-weight:650}
+hr{border:0;height:1px;background:var(--rule);margin:2.8rem 0}
+ul,ol{margin:0 0 1.3rem;padding-left:1.35rem}
+li{margin:0 0 .62rem}
+li>p{margin:0 0 .6rem}
+blockquote{margin:1.5rem 0;padding:.2rem 0 .2rem 1.3rem;border-left:3px solid var(--accent);
+  color:var(--muted)}
+blockquote p{margin:0 0 .6rem}
+blockquote p:last-child{margin:0}
+code{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,monospace;font-size:.855em;
+  background:var(--code-bg);padding:.13em .38em;border-radius:4px;
+  border:1px solid color-mix(in oklab,var(--rule) 70%,transparent)}
+pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:8px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0 0 1.4rem}
+pre code{background:none;border:0;padding:0;font-size:.8rem;line-height:1.62}
+.tw{overflow-x:auto;margin:0 0 1.6rem;border:1px solid var(--rule);border-radius:8px;
+  background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:.845rem;line-height:1.5}
+th{text-align:left;font-weight:600;background:var(--accent-soft);color:var(--ink);
+  padding:.68rem .8rem;border-bottom:1px solid var(--rule);vertical-align:bottom;
+  font-size:.78rem;letter-spacing:.02em}
+td{padding:.66rem .8rem;border-bottom:1px solid color-mix(in oklab,var(--rule) 60%,transparent);
+  vertical-align:top;color:var(--muted)}
+td:first-child{color:var(--ink)}
+tbody tr:last-child td{border-bottom:0}
+@media (max-width:640px){
+  body{font-size:16px;padding:0 1rem 4rem}
+  h1{font-size:1.85rem} h2{font-size:1.32rem}
+  header.mast{padding-top:2.5rem}
+}
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  .tw,pre{break-inside:avoid} h2,h3{break-after:avoid}
+}
+.tldr{background:var(--accent-soft);border:1px solid var(--rule);border-radius:8px;padding:1.1rem 1.3rem .4rem;margin:0 0 2.4rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.93rem;line-height:1.6}
+.tldr .tl-h{font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:0 0 .5rem}
+.tldr ul{margin:0 0 .8rem}
+.tldr li{margin:0 0 .45rem}
+.fig{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--o1:#1c5cab;--o2:#2a78d6;--o3:#5598e7;--o4:#86b6ef;
+  --grid:#e1e0d9;--axis:#c3c2b7;--lab:#898781;
+  margin:2.1rem 0 2.3rem;border:1px solid var(--rule);border-radius:8px;background:var(--panel);
+  padding:1.1rem 1.15rem .95rem}
+@media (prefers-color-scheme:dark){.fig{--s1:#3987e5;--s2:#d95926;--s3:#199e70;
+  --o1:#184f95;--o2:#256abf;--o3:#3987e5;--o4:#6da7ec;--grid:#2c2c2a;--axis:#383835}}
+.fig svg{display:block;width:100%;height:auto}
+.fig .ft{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.86rem;font-weight:600;
+  color:var(--ink);margin:0 0 .55rem;line-height:1.35}
+.fig figcaption{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.76rem;line-height:1.55;
+  color:var(--muted);margin:.8rem 0 0}
+.fig .lgd{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:.76rem;color:var(--muted);margin:0 0 .75rem}
+.fig .lgd span{display:inline-flex;align-items:center;gap:.4rem}
+.fig .lgd i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:0 0 auto}
+.fig text{font-family:ui-sans-serif,system-ui,sans-serif}
+.fig .t-pri{fill:var(--ink)}.fig .t-sec{fill:var(--muted)}.fig .t-mut{fill:var(--lab)}
+.fig .gr{stroke:var(--grid);stroke-width:1;fill:none}
+.fig .ax{stroke:var(--axis);stroke-width:1;fill:none}
+.fig .ln{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fig .dsh{fill:none;stroke-width:1.5;stroke-dasharray:4 5}
+.fig .box{fill:none;stroke-width:1.5}
+</style>
+</head><body><div class="wrap">
+<nav style="padding-top:1.6rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.85rem"><a href="./" style="border:0">&larr; All posts</a></nav>
+<header class="mast">
+<h1>Software Factories for Greenfield Projects: Where the Spec Comes From</h1>
+<p class="sub">My earlier posts were about making specifications precise and verifying code against them. They took the spec itself as a given. Looking back, that was the weakest assumption. For greenfield work, the way we get specifications is a choice, and the best source is not the team's imagination. It is a working prototype: early adopters and die-hard users reacting to it, my own use of it sharpening what I need, and experiments settling what neither of us can decide by looking.</p>
+<div class="meta"><span>2,600 words</span><span>~12 min read</span><span>2026-11-30</span></div>
+</header>
+<main>
+<div class="tldr">
+<p class="tl-h">In short</p>
+<ul>
+<li>My earlier posts on spec-driven development were about making specs precise and verifying code against them. They took the spec itself as a given.</li>
+<li>For greenfield work, writing the spec up front from the team’s own assumptions is a habit, not a law. Those self-created specs are hypotheses.</li>
+<li>Build a POC first, put it in front of early adopters and die-hard users, and iterate fast. Using the POC yourself also makes your own intent more precise.</li>
+<li>When everyone agrees it “looks good” and the question is still open, settle it by experiment, for example in a lab.</li>
+<li>The best option on average isn’t the best for every code base, so the next stage is personalization and customization. Then make the spec precise.</li>
+</ul>
+</div>
+
+<h2 id="what-i-ve-been-writing-about">What I've been writing about</h2>
+<p>Over the last year, most of what I've written on this blog has been about specifications, one way or another:</p>
+<ul><li>In <a href="the-missing-layer-between-prose-and-code.html">The Missing Layer Between Prose and Code</a>, I argued that free-form prose can't carry the precision production software needs, and that controlled language and behavior checks take ambiguity out of the spec.</li><li>In <a href="testing-is-sampling-proof-is-proof.html">Two Ways to Verify Software</a>, I looked at how to check that code matches the spec, by sampling behavior or by proving it.</li><li>In <a href="slice-by-intent-not-by-phase.html">Slice by Intent, Not by Phase</a> and <a href="software-factories-for-brownfield.html">Software Factories for Brownfield</a>, the feature stream starts at "agree the spec" and runs through code, test, and release.</li><li>In <a href="lead-with-intent.html">Lead with Intent</a>, I wrote about giving AI the intent instead of detailed instructions, and putting effort into making the intent more precise.</li></ul>
+<p>I still believe all of that. But reading these posts together, I notice that each one starts <em>after</em> the spec exists. They are about how to write it precisely, how to build against it, and how to verify the result. None of them asks where the spec came from, or whether it describes something customers need.</p>
+<p>That gap matters. A precise, verified spec of the wrong product is still the wrong product. Spec-driven development makes you very good at building what the spec says. It does nothing to make sure the spec says the right thing.</p>
+<h2 id="the-default-isn-t-inevitable">The default isn't inevitable</h2>
+<p>On most teams, the way a greenfield spec gets written is so familiar that it doesn't feel like a choice. A product owner or a small group gathers requirements, writes a document, reviews it with stakeholders, revises it, and hands it to engineering. Engineering waits until it is done, or at least "done enough," before building.</p>
+<p>That process made sense when code was expensive. If building the wrong thing cost a team three months, it was worth three weeks of careful thinking on paper first.</p>
+<p>But it is one way of getting a specification, not the only one. And it has a property that's easy to miss: before a product exists, the only source of requirements is the team itself. Our model of the customer, our assumptions about their workflow, our guesses about what matters. We write those down, review them with each other, and refine them. The result is internally consistent and well argued. It has never been tested against a real user.</p>
+<p>I think of these as self-created specifications. They aren't wrong because the team is careless. They are wrong because nobody can predict, in enough detail, how a new tool will fit into someone else's day. The details that decide whether a product succeeds, such as which step is annoying, which number people actually look at, and which integration they can't live without, show up only in use.</p>
+<p>More review doesn't fix this. Five rounds of review is five rounds of the same people refining the same guesses. The missing input is the customer.</p>
+<h2 id="the-misperceptions-that-keep-us-waiting">The misperceptions that keep us waiting</h2>
+<p>When a team says it can't start building until the spec is finished, a few beliefs are usually behind it. They sound responsible. For greenfield work, they are weaker than they look.</p>
+<p><strong>"The spec reduces risk."</strong> It reduces one kind of risk: building something different from what was written down. The bigger risk on a new product is that what was written down isn't what customers need, and an imagined spec doesn't touch that risk at all.</p>
+<p><strong>"If we start building early, we'll build the wrong thing."</strong> You will, at first. The question is whether you find out in a week, from a customer using a prototype, or in six months, after launch.</p>
+<p><strong>"Customers don't know what they want, so we have to define it for them."</strong> Customers are often bad at describing what they want in the abstract. They are very good at reacting to something concrete. "Would you use a dashboard that shows X?" gets a polite yes. A working dashboard that shows X gets "actually, what I need is Y." A spec review plays to their weakness. A prototype plays to their strength.</p>
+<p><strong>"We need alignment before we move."</strong> Alignment on a document is shallow. Every reader imagines a slightly different product, and the differences appear only once something exists. A prototype forces real alignment, because people argue about the same thing on the same screen.</p>
+<p><strong>"A prototype will turn into production code by accident."</strong> That's a real risk, and a discipline problem, not a reason to skip the prototype. Its job is to produce a good spec. Once it has done that, rebuilding from the spec is cheap with agents.</p>
+<h2 id="get-the-spec-from-a-working-prototype">Get the spec from a working prototype</h2>
+<p>For greenfield projects, I prefer the approach I see at AI-native companies such as Anthropic: build a POC first and iterate fast on it, instead of waiting for the specification to be done. The spec still gets written. It just comes out of contact with customers instead of going in ahead of it.</p>
+<p>The loop looks like this:</p>
+<ol><li><strong>Write a one-page intent.</strong> The customer, the problem, what success looks like, and the hard constraints. Stop there.</li><li><strong>Build a POC quickly.</strong> The smallest thing a real user could try on a real task. It doesn't need to scale or be polished. It needs to be concrete enough to react to.</li><li><strong>Put it in front of early adopters and die-hard users.</strong> Not a broad audience. The few people who feel the problem most, who will tolerate something rough, and who will tell you the truth because they want the problem solved more than they want to be polite.</li><li><strong>Get fast, early feedback.</strong> Watch them use it. Ask what they expected to happen. Notice where they stop. One session often invalidates a page of the spec you would have written.</li><li><strong>Iterate.</strong> Change the prototype based on what you saw and on what you noticed using it yourself, and put it back in front of them. With agents, the loop from feedback to a new version can be hours, not sprints.</li><li><strong>Experiment where opinions disagree.</strong> When a question can't be settled by looking, test the options against real work and measure.</li><li><strong>Write the spec from what you learned.</strong> When feedback starts confirming instead of surprising, capture the intent, the behaviors customers rely on, and the constraints you discovered. That is the spec you take into production engineering.</li></ol>
+<p>Step 7 is where my earlier posts pick up. The controlled language, the behavior checks, the verification, and the factory loop all still apply. The difference is that they are now applied to a spec grounded in evidence rather than imagination.</p>
+<h2 id="why-early-adopters-and-die-hard-users">Why early adopters and die-hard users</h2>
+<p>It is tempting to wait until the product is good enough for a general audience. That wastes the most valuable feedback you can get.</p>
+<p>Early adopters and die-hard users are different from the average customer in useful ways. They have the problem badly enough to try something unfinished. They often already have workarounds, such as scripts, spreadsheets, or manual routines, and those workarounds are an unwritten spec of what they need. They notice details a casual user wouldn't. And they are usually happy to tell you exactly what's wrong, because they are invested in it getting better.</p>
+<p>A spec built from their reactions is narrower than an imagined one. That is a strength. It describes something a real group of people needs, which you can widen later. An imagined spec usually describes something broad that nobody in particular needs.</p>
+<h2 id="the-prototype-clarifies-my-own-intent-too">The prototype clarifies my own intent, too</h2>
+<p>Customer feedback isn't the only thing a prototype gives you. Using it myself changes what I ask for.</p>
+<p>Before a prototype exists, my idea of what I need is vague in ways I can't see. I can write "show the slowest builds" and believe I've said something precise. The moment I use a version that does it, the questions appear: slowest by what measure, over what window, for which packages, and what do I want to do next once I've seen them? None of those were in my head when I wrote the sentence. They show up only when I'm in front of something that works and notice what's missing.</p>
+<p>This is the same thing that happened with the UI in <a href="lead-with-intent.html">Lead with Intent</a>. I didn't know what I wanted until I was looking at what I didn't want. Each round with the POC makes my intent more precise, and a precise intent is exactly what a good spec needs. Working with the prototype isn't a detour on the way to the spec. It's how I find out what the spec should say.</p>
+<h2 id="when-looking-isn-t-enough-experiments">When looking isn't enough: experiments</h2>
+<p>Sometimes even that isn't enough. The team looks at the prototype, the early adopters look at it, and everyone agrees it looks good. The ambiguity is still there, because the question isn't one anyone can answer by looking. Which of two ways to surface a suggestion leads engineers to act on it? Does a more aggressive default save time or create rework? Reasonable people, including the customers, will disagree, and their opinions are guesses too.</p>
+<p>Those questions are settled by experiment, not review. There are many ways to run one: A/B tests, staged rollouts, side-by-side comparisons on real workloads. The one my team relies on is a lab.</p>
+<p>When we build tools for engineer productivity, there comes a stage where we are no longer sure which features are the right ones to deliver. Every option looks reasonable on paper and in a demo. So we take the candidates into the lab, run them against real work, and measure which one does best for the customer population as a whole. The lab turns "I think this is better" into "this did better, on these tasks, by this much." That result goes into the spec as a decision, not as an opinion.</p>
+<h2 id="then-zoom-in-one-size-doesn-t-fit-everyone">Then zoom in: one size doesn't fit everyone</h2>
+<p>The lab gives you the best answer on average. Averages hide a lot.</p>
+<p>When we zoomed in on the lab results for our productivity tools, we found that the best option for the population wasn't the best option for every team. Different customers have different code bases: different languages, build systems, test setups, conventions, and histories. A feature that saved one team hours did little for another, and occasionally got in its way. The overall winner was real, but it was a winner across a mix of very different situations.</p>
+<p>That changed what came next. The spec for the following stage wasn't "ship the winner to everyone." It was personalization and customization: a strong default that the lab picked, plus the ability to adapt to a team's code base, either automatically from what the tool can see in the repository or through settings the team controls.</p>
+<p>So the specification grew in layers, and each layer came from evidence:</p>
+<ol><li><strong>The intent</strong>, from the problem and the hard constraints.</li><li><strong>The first behaviors</strong>, from early adopters and from my own use of the prototype.</li><li><strong>The default choices</strong>, from experiments in the lab across the whole population.</li><li><strong>The variations</strong>, from zooming in on how different customers and code bases responded.</li></ol>
+<p>None of those layers could have been written well on day one. Each one depended on what the previous one taught us.</p>
+<h2 id="why-this-is-easier-now">Why this is easier now</h2>
+<p>None of this is new. Lean startup and design thinking have argued for it for years. What has changed is the cost.</p>
+<p>When a prototype took a team a month, building first was a real bet of scarce engineering time on something you expected to throw away. When an agent can produce a working prototype in a day or two, the bet is cheap. The cost of building has fallen much faster than the cost of a spec review meeting, so the balance between "think more" and "build and learn" has moved.</p>
+<p>AI also changes what a prototype can be. It doesn't have to be a clickable mockup with fake data. It can be a rough but working application on real data, and feedback on something that really works is far more reliable than feedback on a picture of something that might.</p>
+<h2 id="where-this-does-and-doesn-t-apply">Where this does and doesn't apply</h2>
+<p>Two limits are worth stating.</p>
+<p>First, some things should be precise from day one, prototype or not: security and privacy requirements, compliance boundaries, contracts with other systems, and anything expensive to reverse. Those go in the one-page intent, and the prototype must respect them.</p>
+<p>Second, this is an argument about greenfield work. On an existing system with real users, the current behavior is your evidence, and specifying carefully what must not break is essential. That is the brownfield side, and the earlier posts still describe it well.</p>
+<h2 id="what-i-d-change-in-my-own-process">What I'd change in my own process</h2>
+<p>Looking back at how I've talked about spec-driven development, I'd add one step at the front:</p>
+<ul><li><strong>Before investing in a precise spec, ask where its requirements came from.</strong> If the honest answer is "us," treat it as a hypothesis.</li><li><strong>Name three early adopters before building anything.</strong> If you can't, that's the first problem to solve, and no spec will solve it.</li><li><strong>Measure time to first customer feedback, not time to an agreed spec.</strong> In Slice by Intent I set a goal of an agreed spec in under two hours. For greenfield work, I'd now pair it with a goal of a prototype in a customer's hands within days.</li><li><strong>Keep a learning log.</strong> After every feedback session, write down what you got wrong. That log is the raw material of the real spec.</li><li><strong>Decide explicitly when to stop prototyping</strong>, write the spec, and choose whether to keep or rebuild the code.</li></ul>
+<h2 id="takeaways">Takeaways</h2>
+<ol><li><strong>Spec-driven development assumes the spec is right.</strong> Precision and verification don't help if the spec describes the wrong product.</li><li><strong>How you get the spec is a choice.</strong> Writing it up front from the team's own assumptions is a habit from when code was expensive, not a law.</li><li><strong>Self-created specs are hypotheses.</strong> Reviewing them makes them tidier, not truer.</li><li><strong>Get closer to customers.</strong> Early adopters and die-hard users reacting to a working POC are the best source of greenfield requirements.</li><li><strong>Use the prototype yourself.</strong> Working with it makes your own intent more precise in ways writing never does.</li><li><strong>Settle ambiguity by experiment.</strong> When something "looks good" to everyone and the question is still open, a lab or an A/B test decides it.</li><li><strong>Zoom in after the average.</strong> The best option for the population isn't the best for every code base. Plan for personalization and customization as the next stage.</li><li><strong>AI makes prototypes and experiments cheap.</strong> Building to learn now beats thinking to predict.</li><li><strong>Then make the spec precise.</strong> Once you know what to build, everything about controlled language, verification, and factories applies, to a spec you can trust.</li></ol>
+<p>I spent a lot of words on how to write specifications well. The more important question, for anything new, is who the specification came from. The answer should be the people you're building for, your own hands-on use of what you built, and experiments that show what actually works.</p>
+</main>
+</div></body></html>
