@@ -8,6 +8,7 @@ The `.html` files in this repo are the source for each post. GitHub shows them a
 
 ### Leading AI and people
 
+- [Flow Over Parallelization: Let Agents Take the Small Decisions](https://aqiaojoe08.github.io/blog/flow-over-parallelization.html) (2026-11-30)
 - [Lead with Intent: Why I Stopped Writing Detailed Instructions for AI](https://aqiaojoe08.github.io/blog/lead-with-intent.html) (2026-11-26)
 - [Easing the Human on the Loop When You Cannot Be Close to the Details](https://aqiaojoe08.github.io/blog/easing-the-human-on-the-loop.html) (2026-11-22)
 - [Innovation Tree: From Fragmented Innovation to Collective Innovation](https://aqiaojoe08.github.io/blog/innovation-tree.html) (2026-11-14)

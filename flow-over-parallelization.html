@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow Over Parallelization: Let Agents Take the Small Decisions</title>
+<style>
+:root{
+  --bg:#fbfaf8; --panel:#fff; --ink:#1c1b1a; --muted:#5f5b56; --faint:#8b857e;
+  --rule:#e6e2dc; --accent:#8a5a2b; --accent-soft:#f4ede4; --code-bg:#f6f4f1;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#16171a; --panel:#1c1e22; --ink:#e8e6e3; --muted:#a7a29b; --faint:#857f78;
+         --rule:#2d3035; --accent:#d9a05b; --accent-soft:#25262a; --code-bg:#21242a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.72 ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;
+  padding:0 1.25rem 6rem;}
+.wrap{max-width:46rem;margin:0 auto}
+header.mast{padding:4.5rem 0 0;border-bottom:1px solid var(--rule);margin-bottom:2.5rem}
+h1{font-size:2.3rem;line-height:1.18;letter-spacing:-.02em;margin:0 0 1rem;font-weight:600}
+header.mast p.sub{color:var(--muted);font-style:italic;margin:0 0 2.2rem;font-size:1.02rem}
+.meta{display:flex;gap:1.4rem;flex-wrap:wrap;font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  padding-bottom:1.4rem}
+h2{font-size:1.5rem;line-height:1.25;letter-spacing:-.01em;margin:3.4rem 0 1rem;font-weight:600;
+  padding-top:.4rem}
+h3{font-size:1.13rem;margin:2.4rem 0 .7rem;font-weight:600;
+  font-family:ui-sans-serif,system-ui,sans-serif;letter-spacing:-.005em}
+p{margin:0 0 1.15rem}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in oklab,var(--accent) 35%,transparent)}
+a:hover{border-bottom-color:var(--accent)}
+strong{font-weight:650}
+hr{border:0;height:1px;background:var(--rule);margin:2.8rem 0}
+ul,ol{margin:0 0 1.3rem;padding-left:1.35rem}
+li{margin:0 0 .62rem}
+li>p{margin:0 0 .6rem}
+blockquote{margin:1.5rem 0;padding:.2rem 0 .2rem 1.3rem;border-left:3px solid var(--accent);
+  color:var(--muted)}
+blockquote p{margin:0 0 .6rem}
+blockquote p:last-child{margin:0}
+code{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,monospace;font-size:.855em;
+  background:var(--code-bg);padding:.13em .38em;border-radius:4px;
+  border:1px solid color-mix(in oklab,var(--rule) 70%,transparent)}
+pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:8px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0 0 1.4rem}
+pre code{background:none;border:0;padding:0;font-size:.8rem;line-height:1.62}
+.tw{overflow-x:auto;margin:0 0 1.6rem;border:1px solid var(--rule);border-radius:8px;
+  background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:.845rem;line-height:1.5}
+th{text-align:left;font-weight:600;background:var(--accent-soft);color:var(--ink);
+  padding:.68rem .8rem;border-bottom:1px solid var(--rule);vertical-align:bottom;
+  font-size:.78rem;letter-spacing:.02em}
+td{padding:.66rem .8rem;border-bottom:1px solid color-mix(in oklab,var(--rule) 60%,transparent);
+  vertical-align:top;color:var(--muted)}
+td:first-child{color:var(--ink)}
+tbody tr:last-child td{border-bottom:0}
+@media (max-width:640px){
+  body{font-size:16px;padding:0 1rem 4rem}
+  h1{font-size:1.85rem} h2{font-size:1.32rem}
+  header.mast{padding-top:2.5rem}
+}
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  .tw,pre{break-inside:avoid} h2,h3{break-after:avoid}
+}
+.fig{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--o1:#1c5cab;--o2:#2a78d6;--o3:#5598e7;--o4:#86b6ef;
+  --grid:#e1e0d9;--axis:#c3c2b7;--lab:#898781;
+  margin:2.1rem 0 2.3rem;border:1px solid var(--rule);border-radius:8px;background:var(--panel);
+  padding:1.1rem 1.15rem .95rem}
+@media (prefers-color-scheme:dark){.fig{--s1:#3987e5;--s2:#d95926;--s3:#199e70;
+  --o1:#184f95;--o2:#256abf;--o3:#3987e5;--o4:#6da7ec;--grid:#2c2c2a;--axis:#383835}}
+.fig svg{display:block;width:100%;height:auto}
+.fig .ft{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.86rem;font-weight:600;
+  color:var(--ink);margin:0 0 .55rem;line-height:1.35}
+.fig figcaption{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.76rem;line-height:1.55;
+  color:var(--muted);margin:.8rem 0 0}
+.fig .lgd{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:.76rem;color:var(--muted);margin:0 0 .75rem}
+.fig .lgd span{display:inline-flex;align-items:center;gap:.4rem}
+.fig .lgd i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:0 0 auto}
+.fig text{font-family:ui-sans-serif,system-ui,sans-serif}
+.fig .t-pri{fill:var(--ink)}.fig .t-sec{fill:var(--muted)}.fig .t-mut{fill:var(--lab)}
+.fig .gr{stroke:var(--grid);stroke-width:1;fill:none}
+.fig .ax{stroke:var(--axis);stroke-width:1;fill:none}
+.fig .ln{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fig .dsh{fill:none;stroke-width:1.5;stroke-dasharray:4 5}
+.fig .box{fill:none;stroke-width:1.5}
+</style>
+</head><body><div class="wrap">
+<nav style="padding-top:1.6rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.85rem"><a href="./" style="border:0">&larr; All posts</a></nav>
+<header class="mast">
+<h1>Flow Over Parallelization: Let Agents Take the Small Decisions</h1>
+<p class="sub">Context switching is the enemy of deep work. People should stay on one thread at the level of intent; agents should absorb the parallel work and the small decisions it creates, and bring back only the few that need judgment.</p>
+<div class="meta"><span>1,100 words</span><span>~5 min read</span><span>2026-11-30</span></div>
+</header>
+<main>
+<p><em>I first wrote these observations in Q2 2026, about interactive sessions with AI. Since then, as more people on my team adopt the <a href="software-factories-for-brownfield.html">software factory</a> approach, they run into the same problem more often and at a larger scale. So I’m reposting the observations here, together with the solution as I see it now.</em></p>
+<h2 id="trap">The parallel trap</h2>
+<p>For a while I believed productivity with AI meant parallelization. Run five threads, ship five things at once: a code review in one tab, a deployment watch in another, ticket triage in a third, a doc draft in a fourth. By mid-afternoon I wasn’t five times as productive. I was exhausted.</p>
+<p>The cost wasn’t the work. It was the <strong>switching</strong>. Every jump between contexts forced a mental reload, and the reload tax grew faster than the number of threads. People don’t multiplex well. We thrash.</p>
+<p>That became the thesis: <strong>the enemy of deep productivity is context switching</strong>, and it has two causes. Cut both, and you get flow.</p>
+<hr>
+
+<h2 id="causes">Two causes of context switching</h2>
+<ol>
+<li><strong>Parallelization.</strong> Every extra live thread adds a reload tax. My best sessions are the boring-sounding ones: one deep review that runs start to finish and finds the one serious bug nobody else caught, or one pass that turns 82 review comments into 6 patterns and 3 rules. Those happen in flow, not while tab-hopping. Flow buys both <strong>depth</strong> (fewer bugs, better calls) and <strong>width</strong> (finishing faster fits more tasks into a day).</li>
+<li><strong>More tools for one task.</strong> Much of my switching wasn’t between tasks but between tools for the same task. Each tool starts you cold, and you become the integration layer, carrying context by hand. One harness with shared memory compounds: every session inherits what the last one learned. Five tools give you five partial memories that never add up.</li>
+</ol>
+<p>A note on waiting. When the model is thinking, the temptation is to fill the gap with a second context. Don’t. Use the pause to review what you asked and sharpen the next instruction. If the next step is ready, queue it: tools like Claude Code let you type the follow-up now and run it when the current turn ends, so you stay on one thread.</p>
+<hr>
+
+<h2 id="delegate">Let agents own the parallelization</h2>
+<p>Some work really does need to run in parallel: triage a batch of tickets, review a set of changes, scan a code base. The answer isn’t to do it yourself across five tabs. It is to hand it to an agent.</p>
+<p>Agents are good at context switching; people are not. So the division of labor is simple: <strong>people own the high-level flow, agents own the low-level parallelization</strong>. You stay in one thread. The agent fans out, collects the results, and brings them back.</p>
+<hr>
+
+<h2 id="small-decisions">Zoom in, and the decisions diverge</h2>
+<p>This is the part that has grown since Q2. That division breaks in a predictable place, and the more work a team runs through a software factory, the more often it breaks. As an agent zooms into the details of each parallel task, it finds a lot of small decisions, and they diverge: a naming choice here, an ambiguous test failure there, a trade-off nobody wrote down. If every one of them comes back to you, you are parallel again by proxy. Anyone who has tried to step out of the loop knows the result: an agent that returns with thirty items that need your attention before it can continue.</p>
+<p>Fred Brooks’ distinction in <a href="https://worrydream.com/refs/Brooks_1986_-_No_Silver_Bullet.pdf">No Silver Bullet</a> helps here. Some of those items are <strong>essential</strong>: judgment calls the agent can’t make without context only you have. Many are <strong>accidental</strong>: a test that needs a person to trigger it, a missing permission, a convention that lives only in someone’s head. Today we spend a lot of human attention on the accidental ones.</p>
+<p>Human attention is the scarce resource. The open problem is how to let agents take the small decisions, and let people review at a high level, in flow, so the work converges on the intent and the goal. It isn’t solved yet. Many tools are attacking it, from conductor modes that orchestrate a crew of agents to decision review panels that collect an agent’s choices for one pass of review. What a good answer needs is clear enough:</p>
+<ul>
+<li><strong>Remove the accidental items</strong> at the source, so they never reach a person.</li>
+<li><strong>Let the agent decide the small reversible ones</strong> against a stated intent, and record what it chose and why.</li>
+<li><strong>Batch and rank what remains</strong> by impact, so you review a few decisions in one sitting instead of answering thirty interruptions.</li>
+<li><strong>Review against the intent</strong>, not the diff: does the result converge on the goal?</li>
+</ul>
+<hr>
+
+<h2 id="fit">How the pieces fit</h2>
+<figure class="fig">
+<p class="ft">Who pays the switching cost</p>
+<div class="lgd"><span><i style="background:var(--s1)"></i>Your attention</span><span><i style="background:var(--s3)"></i>Agent work</span><span><i style="background:var(--s2)"></i>Interruptions and reloads</span></div>
+<svg viewBox="0 0 720 330" role="img" aria-labelledby="figF-t figF-d">
+<title id="figF-t">Who pays the switching cost: you parallelize versus agents parallelize</title>
+<desc id="figF-d">Left: five task lanes, with your attention zigzagging between them and paying a reload at every jump. Right: your attention stays on one thread at the level of intent. An agent fans out across five lanes, takes many small decisions along each one, and only a few batched decisions come back to you for review.</desc>
+<text class="t-pri" x="20" y="30" font-size="13" font-weight="600">You parallelize</text>
+<text class="t-mut" x="20" y="47" font-size="10.5">you pay a reload at every jump</text>
+<g class="t-mut" font-size="10.5">
+<text x="20" y="94">task A</text><text x="20" y="134">task B</text><text x="20" y="174">task C</text><text x="20" y="214">task D</text><text x="20" y="254">task E</text>
+</g>
+<line class="gr" x1="70" y1="90" x2="330" y2="90"/><line class="gr" x1="70" y1="130" x2="330" y2="130"/><line class="gr" x1="70" y1="170" x2="330" y2="170"/><line class="gr" x1="70" y1="210" x2="330" y2="210"/><line class="gr" x1="70" y1="250" x2="330" y2="250"/>
+<polyline class="ln" stroke="var(--s1)" points="70,90 100,90 108,210 134,210 142,130 166,130 174,250 198,250 206,170 230,170 238,90 258,90 266,210 286,210 294,130 330,130"/>
+<g fill="var(--s2)"><circle cx="104" cy="150" r="4"/><circle cx="138" cy="170" r="4"/><circle cx="170" cy="190" r="4"/><circle cx="202" cy="210" r="4"/><circle cx="234" cy="130" r="4"/><circle cx="262" cy="150" r="4"/><circle cx="290" cy="170" r="4"/></g>
+<text class="t-sec" x="200" y="290" font-size="11" text-anchor="middle">five threads, little depth, an exhausted afternoon</text>
+<line class="gr" x1="360" y1="20" x2="360" y2="300"/>
+<text class="t-pri" x="390" y="30" font-size="13" font-weight="600">Agents parallelize, you stay in flow</text>
+<text class="t-mut" x="390" y="47" font-size="10.5">the agent pays the switching cost</text>
+<line x1="390" y1="80" x2="700" y2="80" stroke="var(--s1)" stroke-width="4" stroke-linecap="round"/>
+<text class="t-sec" x="390" y="70" font-size="10.5">you: one thread, at the level of intent</text>
+<g stroke="var(--s3)" stroke-width="1.5" fill="none">
+<path d="M430,84 C440,130 450,130 470,130 L600,130 C625,130 635,120 650,94"/>
+<path d="M430,84 C440,160 450,160 470,160 L600,160 C625,160 638,140 650,94"/>
+<path d="M430,84 C440,190 450,190 470,190 L600,190 C625,190 640,160 650,94"/>
+<path d="M430,84 C440,220 450,220 470,220 L600,220 C625,220 642,180 650,94"/>
+<path d="M430,84 C440,250 450,250 470,250 L600,250 C625,250 644,200 650,94"/>
+</g>
+<g fill="var(--s3)">
+<circle cx="490" cy="130" r="2.6"/><circle cx="520" cy="130" r="2.6"/><circle cx="565" cy="130" r="2.6"/>
+<circle cx="480" cy="160" r="2.6"/><circle cx="535" cy="160" r="2.6"/><circle cx="580" cy="160" r="2.6"/>
+<circle cx="500" cy="190" r="2.6"/><circle cx="545" cy="190" r="2.6"/>
+<circle cx="485" cy="220" r="2.6"/><circle cx="515" cy="220" r="2.6"/><circle cx="560" cy="220" r="2.6"/><circle cx="590" cy="220" r="2.6"/>
+<circle cx="495" cy="250" r="2.6"/><circle cx="550" cy="250" r="2.6"/>
+</g>
+<text class="t-mut" x="535" y="278" font-size="10.5" text-anchor="middle">small decisions the agent takes against the intent</text>
+<circle cx="430" cy="80" r="5" fill="var(--s3)"/>
+<text class="t-mut" x="420" y="102" font-size="10" text-anchor="end">fan out</text>
+<rect x="618" y="62" width="74" height="36" rx="6" fill="var(--panel)" stroke="var(--s2)" stroke-width="1.5"/>
+<text class="t-pri" x="655" y="78" font-size="10.5" font-weight="600" text-anchor="middle">review 3</text>
+<text class="t-sec" x="655" y="91" font-size="9.5" text-anchor="middle">batched calls</text>
+<text class="t-sec" x="535" y="304" font-size="11" text-anchor="middle">one thread, depth and width, a few decisions that matter</text>
+</svg>
+<figcaption>A schematic, not measured data. On the left, you run five tasks yourself and pay a reload every time your attention jumps. On the right, you stay on one thread at the level of intent. The agent fans out, takes the small reversible decisions along the way, and brings back only a few, batched and ranked, for you to review.</figcaption>
+</figure>
+<hr>
+
+<h2 id="spectrum">A spectrum, not a switch</h2>
+<p>The rule isn’t “never parallelize.” It is a calibration, and three questions drive it:</p>
+<ol>
+<li><strong>Focus or parallelize?</strong> Does the extra output outweigh the reload tax? Early in a problem, it rarely does. Later, when the work is routine, it often does.</li>
+<li><strong>Exploration or exploitation?</strong> Exploring means hypotheses, novel debugging, and judgment calls. Your attention is the bottleneck, and flow is the only way through. Exploiting means the path is clear: turn it into a skill, trigger it, and move from <em>in</em> the loop to <em>on</em> the loop, checking outcomes instead of driving them (see <a href="easing-the-human-on-the-loop.html">Easing the Human on the Loop</a>).</li>
+<li><strong>Any unresolved ambiguity?</strong> Ambiguity is what makes parallel work expensive. Five threads that keep asking for your judgment aren’t parallel; they charge the switching cost five times. Resolve it first, then scale.</li>
+</ol>
+<p>The flywheel is: explore in flow, resolve the ambiguities, exploit through skills, and check outcomes in parallel. The mistake is using exploitation-mode parallelism on exploration-mode work.</p>
+<hr>
+
+<h2 id="start">Where to start</h2>
+<ul>
+<li><strong>Ask at the start of each session:</strong> am I in interactive mode, resolving ambiguity, or non-interactive mode, checking outcomes?</li>
+<li><strong>Queue the next message</strong> instead of opening a second context while the model thinks.</li>
+<li><strong>Consolidate tools</strong> for any task where you keep carrying context by hand.</li>
+<li><strong>Hand batches to an agent</strong>, and give it the intent it needs to take the small decisions itself.</li>
+<li><strong>Count your interruptions.</strong> For each one, ask whether it was essential or accidental, and remove the accidental ones at the source.</li>
+</ul>
+<p>If you keep paying the same switching cost, bouncing between tabs and ending the day drained, that is the signal to recalibrate.</p>
+</main>
+</div></body></html>
