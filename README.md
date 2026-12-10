@@ -15,6 +15,7 @@ The `.html` files in this repo are the source for each post. GitHub shows them a
 
 ### Software factories
 
+- [Let Software Evolve per Benchmark](https://aqiaojoe08.github.io/blog/software-evolves-per-benchmark.html) (2026-12-10)
 - [Software Factories for Greenfield Projects: Where the Spec Comes From](https://aqiaojoe08.github.io/blog/software-factories-for-greenfield.html) (2026-11-30)
 - [From Merge Queues to Merge Plans: What OpenAI’s and Anthropic’s Git Rewrites Leave Unsolved](https://aqiaojoe08.github.io/blog/from-merge-queues-to-merge-plans.html) (2026-11-19)
 - [Everything as Code, Reviewed by Agents: Ending Fragmentation in a Federated Architecture](https://aqiaojoe08.github.io/blog/everything-as-code-reviewed-by-agents.html) (2026-11-17)

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Let Software Evolve per Benchmark</title>
+<style>
+:root{
+  --bg:#fbfaf8; --panel:#fff; --ink:#1c1b1a; --muted:#5f5b56; --faint:#8b857e;
+  --rule:#e6e2dc; --accent:#8a5a2b; --accent-soft:#f4ede4; --code-bg:#f6f4f1;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#16171a; --panel:#1c1e22; --ink:#e8e6e3; --muted:#a7a29b; --faint:#857f78;
+         --rule:#2d3035; --accent:#d9a05b; --accent-soft:#25262a; --code-bg:#21242a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.72 ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;
+  padding:0 1.25rem 6rem;}
+.wrap{max-width:46rem;margin:0 auto}
+header.mast{padding:4.5rem 0 0;border-bottom:1px solid var(--rule);margin-bottom:2.5rem}
+h1{font-size:2.3rem;line-height:1.18;letter-spacing:-.02em;margin:0 0 1rem;font-weight:600}
+header.mast p.sub{color:var(--muted);font-style:italic;margin:0 0 2.2rem;font-size:1.02rem}
+.meta{display:flex;gap:1.4rem;flex-wrap:wrap;font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  padding-bottom:1.4rem}
+h2{font-size:1.5rem;line-height:1.25;letter-spacing:-.01em;margin:3.4rem 0 1rem;font-weight:600;
+  padding-top:.4rem}
+h3{font-size:1.13rem;margin:2.4rem 0 .7rem;font-weight:600;
+  font-family:ui-sans-serif,system-ui,sans-serif;letter-spacing:-.005em}
+p{margin:0 0 1.15rem}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in oklab,var(--accent) 35%,transparent)}
+a:hover{border-bottom-color:var(--accent)}
+strong{font-weight:650}
+hr{border:0;height:1px;background:var(--rule);margin:2.8rem 0}
+ul,ol{margin:0 0 1.3rem;padding-left:1.35rem}
+li{margin:0 0 .62rem}
+li>p{margin:0 0 .6rem}
+blockquote{margin:1.5rem 0;padding:.2rem 0 .2rem 1.3rem;border-left:3px solid var(--accent);
+  color:var(--muted)}
+blockquote p{margin:0 0 .6rem}
+blockquote p:last-child{margin:0}
+code{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,monospace;font-size:.855em;
+  background:var(--code-bg);padding:.13em .38em;border-radius:4px;
+  border:1px solid color-mix(in oklab,var(--rule) 70%,transparent)}
+pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:8px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0 0 1.4rem}
+pre code{background:none;border:0;padding:0;font-size:.8rem;line-height:1.62}
+.tw{overflow-x:auto;margin:0 0 1.6rem;border:1px solid var(--rule);border-radius:8px;
+  background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:.845rem;line-height:1.5}
+th{text-align:left;font-weight:600;background:var(--accent-soft);color:var(--ink);
+  padding:.68rem .8rem;border-bottom:1px solid var(--rule);vertical-align:bottom;
+  font-size:.78rem;letter-spacing:.02em}
+td{padding:.66rem .8rem;border-bottom:1px solid color-mix(in oklab,var(--rule) 60%,transparent);
+  vertical-align:top;color:var(--muted)}
+td:first-child{color:var(--ink)}
+tbody tr:last-child td{border-bottom:0}
+@media (max-width:640px){
+  body{font-size:16px;padding:0 1rem 4rem}
+  h1{font-size:1.85rem} h2{font-size:1.32rem}
+  header.mast{padding-top:2.5rem}
+}
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  .tw,pre{break-inside:avoid} h2,h3{break-after:avoid}
+}
+.fig{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--o1:#1c5cab;--o2:#2a78d6;--o3:#5598e7;--o4:#86b6ef;
+  --grid:#e1e0d9;--axis:#c3c2b7;--lab:#898781;
+  margin:2.1rem 0 2.3rem;border:1px solid var(--rule);border-radius:8px;background:var(--panel);
+  padding:1.1rem 1.15rem .95rem}
+@media (prefers-color-scheme:dark){.fig{--s1:#3987e5;--s2:#d95926;--s3:#199e70;
+  --o1:#184f95;--o2:#256abf;--o3:#3987e5;--o4:#6da7ec;--grid:#2c2c2a;--axis:#383835}}
+.fig svg{display:block;width:100%;height:auto}
+.fig .ft{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.86rem;font-weight:600;
+  color:var(--ink);margin:0 0 .55rem;line-height:1.35}
+.fig figcaption{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.76rem;line-height:1.55;
+  color:var(--muted);margin:.8rem 0 0}
+.fig .lgd{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:.76rem;color:var(--muted);margin:0 0 .75rem}
+.fig .lgd span{display:inline-flex;align-items:center;gap:.4rem}
+.fig .lgd i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:0 0 auto}
+.fig text{font-family:ui-sans-serif,system-ui,sans-serif}
+.fig .t-pri{fill:var(--ink)}.fig .t-sec{fill:var(--muted)}.fig .t-mut{fill:var(--lab)}
+.fig .gr{stroke:var(--grid);stroke-width:1;fill:none}
+.fig .ax{stroke:var(--axis);stroke-width:1;fill:none}
+.fig .ln{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fig .dsh{fill:none;stroke-width:1.5;stroke-dasharray:4 5}
+.fig .box{fill:none;stroke-width:1.5}
+</style>
+</head><body><div class="wrap">
+<nav style="padding-top:1.6rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.85rem"><a href="./" style="border:0">&larr; All posts</a></nav>
+<header class="mast">
+<h1>Let Software Evolve per Benchmark</h1>
+<p class="sub">When building is cheap, the bottleneck is deciding which version is better. Build a benchmark specialized to your software, let agents propose, score, and keep the best variant, and move people up to owning what the benchmark measures.</p>
+<div class="meta"><span>900 words</span><span>~4 min read</span><span>2026-12-10</span></div>
+</header>
+<main>
+<h2 id="bottleneck">The bottleneck moved again</h2>
+<p>Agents made building cheap. In <a href="software-factories-for-greenfield.html">the greenfield post</a>, that meant prototypes in days. In <a href="flow-over-parallelization.html">Flow Over Parallelization</a>, it meant agents fanning out across many tasks at once. Both posts ended at the same wall: someone has to decide which version is better. When every small choice comes back to a person, the person becomes the bottleneck again.</p>
+<p>Most of those choices don’t need a person. They need a way to <strong>measure</strong> which option is better. So the idea is simple: build a benchmark specialized to your software, and let the software evolve per benchmark.</p>
+<hr>
+
+<h2 id="what">What a specialized benchmark is</h2>
+<p>Public benchmarks measure models on generic tasks. A specialized benchmark measures <strong>your</strong> product on <strong>your</strong> customers’ work:</p>
+<ul>
+<li><strong>Real cases.</strong> Tasks and inputs from the domain: captured requests, past tickets, real code reviews, real decisions the system had to make.</li>
+<li><strong>Expected outcomes.</strong> What a good answer looks like for each case, from known results, expert labels, or customer reactions.</li>
+<li><strong>A score for what matters.</strong> Correctness, quality, cost, latency, or whatever this product competes on, combined into numbers you can compare across versions.</li>
+<li><strong>Guardrails.</strong> Hard limits a change may never cross, such as security rules, contracts, and regressions on critical cases, no matter how much the score improves.</li>
+</ul>
+<p>It is different from a test suite. Tests answer “is this still correct?” with pass or fail. A benchmark answers “is this <strong>better</strong>?” with a score, which is what you need to choose between alternatives. You want both: tests as the floor, the benchmark as the direction (see <a href="testing-is-sampling-proof-is-proof.html">Two Ways to Verify Software</a>).</p>
+<hr>
+
+<h2 id="evolve">Let the software evolve</h2>
+<p>With a benchmark in place, the agent no longer has to ask. It runs a loop:</p>
+<ol>
+<li><strong>Propose</strong> a few variants of a change: a different prompt, rule, heuristic, default, or implementation.</li>
+<li><strong>Run</strong> the benchmark on each.</li>
+<li><strong>Keep</strong> the best one if it beats the current version and crosses no guardrail; <strong>drop</strong> the rest.</li>
+<li><strong>Repeat.</strong></li>
+</ol>
+<p>The thirty questions an agent used to bring back become thirty experiments it runs on its own. Andrej Karpathy’s <a href="https://github.com/karpathy/autoresearch">autoresearch</a> shows the pattern in its purest form: an agent edits a training script, runs a fixed-budget experiment, keeps the change if the validation score improves, and repeats overnight, while the human edits only the instructions. The same loop works for product software once the score describes what customers need.</p>
+<p>I have seen it work on code review rules. A new rule starts in a lab, running on a fraction of reviews. It graduates only when engineers act on its comments more often than the baseline, and it is dropped or rewritten when they don’t. Nobody debates whether a rule is good. The benchmark says so.</p>
+<hr>
+
+<h2 id="humans">Where people stay</h2>
+<p>Evolving per benchmark doesn’t remove judgment. It moves it up a level, to the place where it matters most:</p>
+<ul>
+<li><strong>Own the benchmark.</strong> It is the intent made executable. Choosing which cases are in it and what the score rewards is the most important product decision you make.</li>
+<li><strong>Set the guardrails.</strong> Decide what may never get worse, and make it a hard check rather than part of the score.</li>
+<li><strong>Review the trend, not the steps.</strong> Look at how the score moves, and at the few decisions the benchmark can’t settle.</li>
+<li><strong>Keep it honest.</strong> An agent will optimize whatever you measure, including the benchmark’s blind spots. Keep a held-out set it never sees, sample results by hand, and watch for scores that rise while customers stay unhappy.</li>
+</ul>
+<hr>
+
+<h2 id="fit">How the pieces fit</h2>
+<figure class="fig">
+<p class="ft">Software that evolves per benchmark</p>
+<div class="lgd"><span><i style="background:var(--s1)"></i>People own</span><span><i style="background:var(--s3)"></i>Agent loop</span><span><i style="background:var(--s2)"></i>Feedback into new cases</span></div>
+<svg viewBox="0 0 720 340" role="img" aria-labelledby="figB-t figB-d">
+<title id="figB-t">Software that evolves per benchmark</title>
+<desc id="figB-d">A rising staircase of product versions v1 to v4, each higher on the benchmark score. Between versions, an agent loop proposes variants, scores them on the benchmark, keeps the best, and drops the rest. Above, people own the benchmark: cases, score, and guardrails. A dashed arrow brings customer feedback and incidents back into the benchmark as new cases.</desc>
+<rect x="150" y="20" width="420" height="50" rx="8" fill="none" stroke="var(--s1)" stroke-width="2"/>
+<text class="t-pri" x="360" y="41" font-size="13" font-weight="600" text-anchor="middle">Specialized benchmark (people own it)</text>
+<text class="t-sec" x="360" y="59" font-size="11" text-anchor="middle">real cases · expected outcomes · score · guardrails</text>
+<line class="ax" x1="60" y1="300" x2="690" y2="300"/>
+<line class="ax" x1="60" y1="300" x2="60" y2="110"/>
+<text class="t-mut" x="54" y="116" font-size="10" text-anchor="end">score</text>
+<text class="t-mut" x="690" y="318" font-size="10" text-anchor="end">versions over time</text>
+<g fill="var(--faint)" opacity=".45">
+<rect x="80" y="250" width="70" height="50" rx="4"/>
+<rect x="240" y="215" width="70" height="85" rx="4"/>
+<rect x="400" y="180" width="70" height="120" rx="4"/>
+<rect x="560" y="140" width="70" height="160" rx="4"/>
+</g>
+<g class="t-pri" font-size="12" font-weight="600" text-anchor="middle">
+<text x="115" y="242">v1</text><text x="275" y="207">v2</text><text x="435" y="172">v3</text><text x="595" y="132">v4</text>
+</g>
+<g fill="none" stroke="var(--s3)" stroke-width="1.5">
+<path d="M154,262 C175,238 205,238 236,232"/><path d="M154,262 C180,280 205,262 236,242" stroke-dasharray="3 4"/>
+<path d="M314,228 C335,204 365,204 396,198"/><path d="M314,228 C340,246 365,228 396,208" stroke-dasharray="3 4"/>
+<path d="M474,192 C495,168 525,166 556,158"/><path d="M474,192 C500,210 525,192 556,170" stroke-dasharray="3 4"/>
+</g>
+<g class="t-sec" font-size="10" text-anchor="middle">
+<text x="195" y="282">try · score · keep</text><text x="355" y="248">try · score · keep</text><text x="515" y="212">try · score · keep</text>
+</g>
+<g stroke="var(--axis)" stroke-width="1" stroke-dasharray="2 4"><line x1="195" y1="72" x2="195" y2="228"/><line x1="355" y1="72" x2="355" y2="192"/><line x1="515" y1="72" x2="515" y2="156"/></g>
+<path class="dsh" stroke="var(--s2)" d="M640,140 C680,100 680,45 576,45"/><polygon points="570,45 580,40 580,50" fill="var(--s2)"/>
+<text class="t-sec" x="664" y="96" font-size="10.5" text-anchor="end">customer feedback</text>
+<text class="t-sec" x="664" y="110" font-size="10.5" text-anchor="end">and incidents → new cases</text>
+<text class="t-mut" x="375" y="334" font-size="10.5" text-anchor="middle">solid: kept variant · dashed: dropped variant · every step is scored by the benchmark above</text>
+</svg>
+<figcaption>A schematic, not measured data. People own the benchmark: the cases, the score, and the guardrails. Between versions, an agent proposes variants, scores each one on the benchmark, keeps the best, and drops the rest, so the product climbs one measured step at a time. Customer feedback and incidents flow back into the benchmark as new cases, so what it measures keeps up with what customers need.</figcaption>
+</figure>
+<hr>
+
+<h2 id="source">Where the benchmark comes from</h2>
+<p>A benchmark is only as good as its cases, and the cases come from the same places as a good spec. On a greenfield product, start tiny: a dozen cases from your own use of the POC and from early adopters, then grow it as the user base grows and the lab produces real numbers. On a brownfield system, replay production: recorded requests, past incidents, and decisions with known outcomes. In both, every piece of customer feedback that the score failed to predict is a missing case. Add it.</p>
+<p>That last step matters most. Customer feedback is a signal, not a decision, and the benchmark is how the signal becomes a decision the agent can act on. A benchmark that stops growing turns into a target the software games. A benchmark that keeps absorbing feedback stays a fair picture of what customers need.</p>
+<hr>
+
+<h2 id="start">Where to start</h2>
+<ul>
+<li><strong>Pick one piece of software</strong> where you keep answering the same kind of small question.</li>
+<li><strong>Write twenty real cases</strong> with expected outcomes, and one score that reflects what customers care about.</li>
+<li><strong>Add two or three guardrails</strong> as hard checks.</li>
+<li><strong>Let an agent run the loop</strong> overnight: propose, score, keep, repeat.</li>
+<li><strong>Review the trend in the morning</strong>, and add a case for every surprise.</li>
+</ul>
+<p>When everybody can build, the advantage goes to whoever can tell, fastest and most reliably, which version is better. A specialized benchmark is how you encode that judgment once and let the software evolve on it every day.</p>
+</main>
+</div></body></html>
